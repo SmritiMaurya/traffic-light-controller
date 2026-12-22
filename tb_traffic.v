@@ -1,6 +1,6 @@
 `timescale 1ns/1ns
 
-module tb_traffic_light;
+module tb_traffic;
 
   reg  clk, rst_n, ped_button, tick_1hz;
   wire red, green, yellow;
@@ -68,28 +68,28 @@ module tb_traffic_light;
     integer i;
     begin
       for (i = 0; i < n; i = i + 1) begin
-        @(posedge clk); tick_1hz <= 1;
-        @(posedge clk); tick_1hz <= 0;
+        @(negedge clk); tick_1hz = 1;
+        @(negedge clk); tick_1hz = 0;
       end
     end
   endtask
 
   task check_state;
     input [1:0]  expected;
-    input [63:0] context;
+    input [63:0] msg;
     begin
       @(posedge clk); #1;
       if (state_out !== expected)
         $display("\t[ASSERT] %s -> FAIL: state=%s expected=%s",
-          context, state_name(state_out), state_name(expected));
+          msg, state_name(state_out), state_name(expected));
       else
-        $display("\t[ASSERT] %s -> PASS", context);
+        $display("\t[ASSERT] %s -> PASS", msg);
     end
   endtask
 
   initial begin
-    $dumpfile("task1.vcd");
-    $dumpvars(0, tb_traffic_light);
+    $dumpfile("traffic_light.vcd");
+    $dumpvars(0, tb_traffic);
   end
 
   reg [63:0] state_str;
@@ -227,7 +227,7 @@ module tb_traffic_light;
 
     @(negedge clk); rst_n = 0;
     repeat(4) @(posedge clk);
-    rst_n = 1;
+    @(negedge clk); rst_n = 1;
 
     // TEST 1: Reset -> GREEN
     $display("\n=== TEST 1: Reset -> GREEN ===");
